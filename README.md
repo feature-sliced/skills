@@ -1,120 +1,122 @@
 # Feature-Sliced Design: Agent Skills
 
-Agent skills that teach AI coding agents how to apply the [Feature-Sliced Design (FSD)](https://fsd.how) v2.1 methodology.
+[Feature-Sliced Design (FSD)](https://fsd.how/docs/get-started/overview/) is a **frontend architecture methodology** for organizing code by business domain and feature. It defines which modules can depend on one another.
+
+This repository provides [`feature-sliced-design`](./feature-sliced-design/SKILL.md), the official FSD skill for AI coding agents. It helps agents apply **FSD v2.1** when structuring projects, deciding where to implement new features, and refactoring existing code.
 
 ## Installation
 
-```bash
+Run the following command from your project directory.
+
+```sh
 npx skills add feature-sliced/skills
 ```
 
-## Available skills
+After installation, try this prompt with your coding agent.
 
-### feature-sliced-design
+> How would you organize this project using FSD? Pick a few files, compare their current paths with the paths you'd recommend, and explain each choice.
 
-Apply FSD v2.1 principles when structuring frontend projects. The agent learns layer hierarchy, import rules, the decision framework for code placement, and common patterns.
+## Key features
 
-Its bias is pages-first: start with `app/`, `pages/`, and `shared/`, and open a features or entities boundary only when a stable shared responsibility has earned one. Code used in two places does not, by itself, earn a layer.
+| Task | How the agent helps |
+| --- | --- |
+| Project structure | Suggests a folder structure based on the screens you need and how your framework handles routing. |
+| Feature development | Shows how to organize and connect UI components, state management logic, and API requests. |
+| Refactoring | Identifies which business rules to share across pages and which logic to keep local. |
+| Migration | Guides you through adopting FSD incrementally or migrating from FSD v2.0 to v2.1. |
 
-It follows the official FSD v2.1 documentation but is not a verbatim copy. Where two official guides answer the same question differently, it picks one and says which. Where an integration guide has fallen behind a framework's own docs, it follows the framework. It also folds in recent maintainer guidance so an agent decides consistently across tasks. Passages that depart from a guide say so inline.
+## Core concepts
 
-**Use when:**
+FSD organizes code into layers, slices, and segments.
 
-- Setting up or reorganizing a frontend project structure
-- Deciding where code belongs across app, pages, features, entities, and shared
-- Placing static assets (images, icons, fonts, PDFs) in the right slice or layer
-- Grouping closely related slices into slice groups as the project grows
-- Deciding where page layouts belong, or whether to use the widgets layer (discouraged)
-- Resolving cross-import issues or evaluating the @x pattern
-- Deciding whether to create or remove an entity, or whether to skip the entities layer entirely
-- Migrating from FSD v2.0 or a non-FSD codebase
-- Integrating FSD with Next.js (App Router or Pages Router), React Router, Nuxt, Vite, or Astro
-- Implementing auth, API request handling, or state management (Redux, TanStack Query) within FSD
+For example, a form used only on the profile page can live in `pages/profile/ui/ProfileForm.tsx`.
 
-**Examples:**
+| Concept | Path | Role |
+| --- | --- | --- |
+| Layer | `pages/` | Defines what the code is responsible for and which layers it can depend on. The `pages` layer contains the code for individual screens. |
+| Slice | `profile/` | Groups related code by feature or business domain. In this example, the profile page is a single slice. |
+| Segment | `ui/` | Groups code by technical purpose. The `ui` segment contains components and styles. |
 
-```text
-Set up FSD project structure with Next.js App Router
-```
+The form's validation logic can live in `pages/profile/model/`, and the request that saves the profile can live in `pages/profile/api/`. When you add a new field, you can find all the relevant code in `pages/profile/`.
 
-```text
-This rule is used on two pages now. Should it become an entity?
-```
+## Code placement
 
-```text
-Where should I put auth tokens and session state?
-```
+FSD v2.1 recommends a [pages-first approach](https://fsd.how/docs/guides/migration/from-v2-0/). Most projects can start with three layers.
 
-```text
-These two entities need to import from each other. How do I fix this?
-```
+- `app/` contains application initialization, routing, and global configuration.
+- `pages/` contains the UI, state, API requests, and business logic for each page.
+- `shared/` contains code that doesn't depend on domain-specific rules, such as reusable buttons, date formatters, and API clients.
 
-```text
-Where should I put hero images for my landing page?
-```
+## Usage examples
+
+### Starting a new project
+
+> I'm building a login page and a profile page with the Next.js App Router. Suggest a minimal FSD folder structure and show me how to connect the route files to the FSD pages with code examples.
+
+### Deciding what to share across pages
+
+> The “On sale” badge looks different on the product page and in search results. Both pages must hide it for out-of-stock items. Which code should they share, and what should stay on each page?
+
+[See how the folder structure evolves in the shop example](./feature-sliced-design/references/growth-walkthrough.md)
+
+### Adopting FSD in an existing project
+
+> My project uses `components`, `hooks`, and `services` folders. I want to adopt FSD one page at a time, starting with the profile page, while keeping the current routing setup. Which files should I move now, which should I leave in place, and why?
 
 ## Skill structure
 
-```text
-feature-sliced-design/
-  SKILL.md                         Core rules and decision framework
-  references/
-    layer-structure.md             Detailed folder structures per layer (incl. slice groups)
-    growth-walkthrough.md          One shop through four snapshots: which moments earn a layer
-    asset-handling.md              Where to place images, icons, fonts, and other static assets
-    cross-import-patterns.md       Cross-import resolution: 4 strategies for features/widgets, @x for entities
-    excessive-entities.md          Keeping the entities layer clean: when to skip, what to extract
-    migration-guide.md             v2.0→v2.1 and non-FSD migration
-    framework-integration.md       Next.js, React Router, Nuxt, Vite, Astro setup
-    auth-and-api.md                Auth, type definitions, API request handling
-    state-management.md            Redux, TanStack Query (React Query)
-  evals/
-    README.md                      How to grade and maintain the cases
-    evals.json                     Placement regression cases
-```
+The agent starts with the core rules in [SKILL.md](./feature-sliced-design/SKILL.md) and loads only the guides relevant to the task.
 
-`SKILL.md` is the entry point. It tells the agent to read a reference file only when the task calls for it, so the initial context stays small.
+| Guide | Topics |
+| --- | --- |
+| [Layers and slices](./feature-sliced-design/references/layer-structure.md) | Folder structure by layer, slice groups, and page layouts |
+| [Project growth](./feature-sliced-design/references/growth-walkthrough.md) | When to extract code as a project grows |
+| [Domain models](./feature-sliced-design/references/excessive-entities.md) | When to use the Entities layer and when to keep logic in a page |
+| [Dependencies between slices](./feature-sliced-design/references/cross-import-patterns.md) | How to resolve cross-imports and when to use `@x` |
+| [Static assets](./feature-sliced-design/references/asset-handling.md) | Where to put images, icons, fonts, and PDFs |
+| [Frameworks and build tools](./feature-sliced-design/references/framework-integration.md) | Next.js, React Router, Nuxt, Vite, and Astro |
+| [Authentication and API requests](./feature-sliced-design/references/auth-and-api.md) | Login, sessions, request functions, and response types |
+| [State management](./feature-sliced-design/references/state-management.md) | Redux and TanStack Query |
+| [Migration](./feature-sliced-design/references/migration-guide.md) | Adopting FSD in an existing project and upgrading from v2.0 to v2.1 |
+
+### How the skill relates to the official documentation
+
+The skill follows the [official FSD documentation](https://fsd.how/) and guidance from the maintainers. When official guides disagree, the relevant section states which recommendation the skill follows. If an integration guide is out of date, the framework's own documentation takes precedence.
 
 ## Contributing
 
-Run the validator before opening a pull request:
+Before opening a pull request, run the validator from the repository root.
 
-```bash
+```sh
 node .github/scripts/validate-skills.mjs
 ```
 
-It enforces this repository's skill-package rules, which are based in part on the guidance in [vercel-labs/agent-skills](https://github.com/vercel-labs/agent-skills) `AGENTS.md`:
+The validator checks skill metadata, body length, cross-references between guides, and the format of evaluation cases.
 
-- The `SKILL.md` body stays under 500 lines to keep the initial skill context lightweight. Frontmatter is excluded from the count.
-- The frontmatter `name` matches the skill's directory name and is at most 64 characters.
-- The frontmatter contains a `description` of at most 1024 characters, the limits from the Agent Skills specification.
-- Every `references/<file>.md` path, whether written in `SKILL.md` or in another reference, resolves to an existing file.
-- Every file under `references/` is routed from the `Conditional references` section of `SKILL.md`, so a reference that section forgets fails the build instead of shipping unreachable. Naming it elsewhere in the body, or inside a fenced example, does not count. A skill with no such section falls back to requiring a mention anywhere in `SKILL.md`.
-- Every numbered cross-reference resolves. `Section N`, `Section N-M`, and `Rule N-M` always mean a numbered heading in `SKILL.md`, whichever file mentions them; `Step N`, `Strategy X`, `Snapshot N`, `Part N`, and `Question N` mean a heading or bold label somewhere in the package.
-- A named rule such as "the request placement rule" that is cited from more than one file is a heading or bold label somewhere in the package, so renaming the anchor fails the build instead of stranding its readers.
-- Each skill's `evals/evals.json` is valid JSON whose `skill_name` matches the skill directory and whose `evals` array is non-empty; every case has `id`, `prompt`, `expected_output`, a non-empty `assertions` array, `why`, `source`, and `rule`, ids are unique, every `source` path exists, and every `rule` fragment resolves to a passage of the skill (see `feature-sliced-design/evals/README.md`).
+<details>
+<summary>Testing the validator and evaluating agent responses</summary>
 
-The validator has its own tests, which break one thing at a time in a copy of the repository and assert that it is reported:
+To test the validator itself, run the following command.
 
-```bash
+```sh
 node --test .github/scripts/validate-skills.test.mjs
 ```
 
-### Running the eval cases
+CI checks the format of the [evaluation cases](./feature-sliced-design/evals/evals.json). To evaluate response quality, set an OpenAI-compatible API key and run the following command. Use `--target` for the model you want to evaluate and `--judge` for the model that grades its responses.
 
-Placement cases are defined in `feature-sliced-design/evals/evals.json`. CI validates their format, not answer quality. To grade answers with a judge model, set an OpenAI-compatible API key and run from the repository root:
-
-```bash
+```sh
 npx agent-skills-eval . --target <model> --judge <model> --baseline
 ```
 
-See `feature-sliced-design/evals/README.md` for manual grading and adding cases.
+See the [evaluation guide](./feature-sliced-design/evals/README.md) for instructions on grading responses manually and adding new cases.
 
-## References
+</details>
 
-- [fsd.how](https://fsd.how): FSD official documentation
-- [Steiger](https://github.com/feature-sliced/steiger): Official FSD linter
-- [skills.sh](https://skills.sh): Agent skills directory
+## Resources
+
+- [Official FSD documentation](https://fsd.how/)
+- [Steiger, the official FSD linter](https://github.com/feature-sliced/steiger)
+- [View the skill on skills.sh](https://skills.sh/feature-sliced/skills/feature-sliced-design)
 
 ## License
 
